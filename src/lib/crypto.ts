@@ -1,9 +1,10 @@
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 
+/** Any secret string of 32+ chars; hashed down to a 32-byte AES key. */
 const key = () => {
-  const k = Buffer.from(process.env.TOKEN_ENC_KEY ?? "", "base64");
-  if (k.length !== 32) throw new Error("TOKEN_ENC_KEY must be 32 bytes, base64 (openssl rand -base64 32)");
-  return k;
+  const s = process.env.TOKEN_ENC_KEY ?? "";
+  if (s.length < 32) throw new Error("TOKEN_ENC_KEY must be 32+ chars (openssl rand -base64 32)");
+  return createHash("sha256").update(s).digest();
 };
 
 /** AES-256-GCM. Output: v1:iv:tag:ciphertext (base64 parts). */

@@ -11,7 +11,7 @@ export async function GET(req: Request) {
   if (!secret || req.headers.get("authorization") !== `Bearer ${secret}`) return new NextResponse("unauthorized", { status: 401 });
   let synced = 0;
   for (const c of await db.select().from(connections)) {
-    try { await ingest(await fetchWorkouts(c.provider, await getAccessToken(c), c.userId)); synced++; }
+    try { await ingest(await fetchWorkouts(c.provider, await getAccessToken(c), c.userId, new Date(Date.now() - 14 * 86_400_000))); synced++; }
     catch (err) { console.error("sync failed", c.provider, err); }
   }
   return NextResponse.json({ synced });

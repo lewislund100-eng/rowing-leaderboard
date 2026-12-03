@@ -10,6 +10,7 @@ export default function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <form action={action} className="mx-auto max-w-sm space-y-3">
       <h1 className="text-2xl font-black">{mode === "login" ? "Log in" : "Create account"}</h1>
       {mode === "signup" && <input name="name" placeholder="Name" autoComplete="name" className={input} required />}
+      {mode === "signup" && <input name="invite" placeholder="Invite code (if your club has one)" className={input} />}
       <input name="email" type="email" placeholder="Email" autoComplete="email" className={input} required />
       <input name="password" type="password" placeholder="Password (8+ chars)" autoComplete={mode === "login" ? "current-password" : "new-password"} className={input} required />
       {state?.error && <p role="alert" className="text-sm text-red-400">{state.error}</p>}

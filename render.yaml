@@ -1,0 +1,24 @@
+databases:
+  - name: ergrank-db
+    plan: free
+services:
+  - type: web
+    name: ergrank
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev && npm run build
+    startCommand: npx drizzle-kit push --force && npm start
+    healthCheckPath: /login
+    envVars:
+      - { key: NODE_VERSION, value: "22" }
+      - { key: DATABASE_URL, fromDatabase: { name: ergrank-db, property: connectionString } }
+      - { key: AUTH_SECRET, generateValue: true }
+      - { key: TOKEN_ENC_KEY, generateValue: true }
+      - { key: CRON_SECRET, generateValue: true }
+      - { key: STRAVA_VERIFY_TOKEN, generateValue: true }
+      - { key: C2_BASE_URL, value: "https://log-dev.concept2.com" }
+      - { key: STRAVA_CLIENT_ID, sync: false }
+      - { key: STRAVA_CLIENT_SECRET, sync: false }
+      - { key: C2_CLIENT_ID, sync: false }
+      - { key: C2_CLIENT_SECRET, sync: false }
+      - { key: INVITE_CODE, sync: false }

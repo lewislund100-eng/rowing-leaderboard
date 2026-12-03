@@ -6,6 +6,7 @@ Verified rowing leaderboard + workout feed. Only workouts synced from the **Conc
 ```bash
 npm install
 cp .env.example .env.local   # fill in
+# also set AUTH_SECRET + TOKEN_ENC_KEY
 npx drizzle-kit push         # needs DATABASE_URL (Postgres)
 npm run dev
 ```
@@ -20,4 +21,4 @@ Without `DATABASE_URL` the app runs on seeded mock data.
 `npm run lint | typecheck | test | build`
 
 ## TODO
-Real auth (replace `src/lib/session.ts`), SQL-side leaderboard aggregation, encrypt stored tokens.
+Rate-limit login attempts, email verification / password reset, avatars, leaderboard pagination.

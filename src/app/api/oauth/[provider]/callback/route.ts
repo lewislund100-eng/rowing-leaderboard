@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { db } from "@/lib/db";
 import { connections } from "@/lib/db/schema";
 import { fetchWorkouts, providers, type ProviderKey } from "@/lib/providers";
+import { encrypt } from "@/lib/crypto";
 import { ingest } from "@/lib/ingest";
 import { getUserId } from "@/lib/session";
 
@@ -32,7 +33,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ provider
   const values = {
     userId, provider: key,
     externalId: key === "strava" ? String(t.athlete?.id) : "me", // C2: swap for /users/me id if you want webhooks keyed by it
-    accessToken: t.access_token, refreshToken: t.refresh_token ?? null,
+    accessToken: encrypt(t.access_token), refreshToken: t.refresh_token ? encrypt(t.refresh_token) : null,
     expiresAt: t.expires_at ? new Date(t.expires_at * 1000) : new Date(Date.now() + (t.expires_in ?? 0) * 1000),
   };
   await db.insert(connections).values(values).onConflictDoUpdate({

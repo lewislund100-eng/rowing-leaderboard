@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { athletes, getAthlete, workouts } from "@/lib/data";
+import { getData } from "@/lib/queries";
 import { dedupe, leaderboard } from "@/lib/verify";
 import { fmtMeters, fmtPace } from "@/lib/format";
 import type { Range, TypeFilter } from "@/lib/types";
@@ -14,6 +14,8 @@ const podium = ["border-l-4 border-yellow-400 bg-yellow-400/5", "border-l-4 bord
 export default async function Home({ searchParams }: { searchParams: Promise<{ range?: Range; type?: TypeFilter }> }) {
   const sp = await searchParams;
   const range = sp.range ?? "week", type = sp.type ?? "all";
+  const { athletes, workouts } = await getData();
+  const byId = new Map(athletes.map((a) => [a.id, a]));
   const rows = leaderboard(workouts, athletes, range, type);
   // Feed: dedupe so a C2→Strava double-sync appears once. Unverified shown but flagged.
   const feed = [...dedupe(workouts.filter((w) => w.verified)), ...workouts.filter((w) => !w.verified)]
@@ -58,7 +60,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       </section>
       <section>
         <h2 className="mb-3 text-2xl font-black">Live Feed</h2>
-        <div className="space-y-3">{feed.map((w) => <WorkoutCard key={w.id} w={w} athlete={getAthlete(w.athleteId)!} />)}</div>
+        <div className="space-y-3">{feed.map((w) => <WorkoutCard key={w.id} w={w} athlete={byId.get(w.athleteId) ?? { id: w.athleteId, name: "Unknown" }} />)}</div>
       </section>
     </div>
   );

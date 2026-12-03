@@ -26,7 +26,7 @@ export default function WorkoutCard({ w, athlete }: { w: Workout; athlete: Athle
         {stat("/500m", fmtPace(pace500(w.seconds, w.meters)))}
         {stat("SPM", w.spm ? String(w.spm) : "–")}
       </div>
-      <div className="mt-3"><Kudos initial={w.kudos} /></div>
+      <div className="mt-3"><Kudos id={w.id} initial={w.kudos} /></div>
     </article>
   );
 }

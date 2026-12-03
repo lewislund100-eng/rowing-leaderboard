@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- external API payloads */
 import type { NewWorkout } from "./db/schema";
 
 export type ProviderKey = "strava" | "concept2";

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { getAthlete, workouts } from "@/lib/data";
+import { getData } from "@/lib/queries";
 import { personalBests, rankable } from "@/lib/verify";
 import { fmtMeters, fmtPace, fmtTime, pace500 } from "@/lib/format";
 import Avatar from "@/components/Avatar";
@@ -7,7 +7,8 @@ import WorkoutCard from "@/components/WorkoutCard";
 
 export default async function AthletePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const a = getAthlete(id);
+  const { athletes, workouts } = await getData();
+  const a = athletes.find((x) => x.id === id);
   if (!a) notFound();
   const mine = workouts.filter((w) => w.athleteId === id).sort((x, y) => +new Date(y.start) - +new Date(x.start));
   const ranked = rankable(mine);

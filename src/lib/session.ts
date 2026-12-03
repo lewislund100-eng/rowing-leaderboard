@@ -1,5 +1,8 @@
 import { cookies } from "next/headers";
-/** PLACEHOLDER: reads a `uid` cookie. Swap for your real auth session before going live. */
+import { readSession } from "./auth";
+
+export const SESSION_COOKIE = "session";
+
 export async function getUserId(): Promise<string | null> {
-  return (await cookies()).get("uid")?.value ?? null;
+  try { return readSession((await cookies()).get(SESSION_COOKIE)?.value); } catch { return null; }
 }

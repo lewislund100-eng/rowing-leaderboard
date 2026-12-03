@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { athletes, getAthlete, workouts } from "@/lib/data";
-import { dedupe, leaderboard } from "@/lib/verify";
+import { getFeed, getLeaderboard } from "@/lib/queries";
 import { fmtMeters, fmtPace } from "@/lib/format";
 import type { Range, TypeFilter } from "@/lib/types";
 import Avatar from "@/components/Avatar";
@@ -14,10 +13,7 @@ const podium = ["border-l-4 border-yellow-400 bg-yellow-400/5", "border-l-4 bord
 export default async function Home({ searchParams }: { searchParams: Promise<{ range?: Range; type?: TypeFilter }> }) {
   const sp = await searchParams;
   const range = sp.range ?? "week", type = sp.type ?? "all";
-  const rows = leaderboard(workouts, athletes, range, type);
-  // Feed: dedupe so a C2→Strava double-sync appears once. Unverified shown but flagged.
-  const feed = [...dedupe(workouts.filter((w) => w.verified)), ...workouts.filter((w) => !w.verified)]
-    .sort((a, b) => +new Date(b.start) - +new Date(a.start)).slice(0, 20);
+  const [rows, feed] = await Promise.all([getLeaderboard(range, type), getFeed(20)]);
   const pill = (on: boolean) => `rounded-full px-3 py-1.5 text-sm whitespace-nowrap ${on ? "bg-lime-400 font-semibold text-black" : "bg-zinc-900 text-zinc-300 hover:bg-zinc-800"}`;
 
   return (
@@ -58,7 +54,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
       </section>
       <section>
         <h2 className="mb-3 text-2xl font-black">Live Feed</h2>
-        <div className="space-y-3">{feed.map((w) => <WorkoutCard key={w.id} w={w} athlete={getAthlete(w.athleteId)!} />)}</div>
+        <div className="space-y-3">{feed.map(({ w, athlete }) => <WorkoutCard key={w.id} w={w} athlete={athlete} />)}</div>
       </section>
     </div>
   );

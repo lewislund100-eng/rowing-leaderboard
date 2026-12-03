@@ -1,12 +1,20 @@
 "use client";
-import { useState } from "react";
-export default function Kudos({ initial }: { initial: number }) {
+import { useState, useTransition } from "react";
+import { toggleKudos } from "@/app/actions";
+
+export default function Kudos({ id, initial }: { id: string; initial: number }) {
   const [on, setOn] = useState(false);
-  // TODO: POST /api/kudos with workout id + session user; optimistic here.
+  const [count, setCount] = useState(initial);
+  const [pending, start] = useTransition();
+  const click = () => start(async () => {
+    const r = await toggleKudos(id);
+    if (r.ok) { setOn(!!r.on); setCount(r.count ?? count); }
+    else { setOn(!on); setCount(count + (on ? -1 : 1)); } // demo / logged-out fallback
+  });
   return (
-    <button onClick={() => setOn(!on)} aria-pressed={on}
-      className={`rounded-full border px-3 py-1 text-sm tabular-nums transition ${on ? "border-lime-400 bg-lime-400 text-black" : "border-zinc-700 text-zinc-300 hover:border-lime-400"}`}>
-      👊 {initial + (on ? 1 : 0)}
+    <button onClick={click} disabled={pending} aria-pressed={on}
+      className={`rounded-full border px-3 py-1 text-sm tabular-nums transition disabled:opacity-60 ${on ? "border-lime-400 bg-lime-400 text-black" : "border-zinc-700 text-zinc-300 hover:border-lime-400"}`}>
+      👊 {count}
     </button>
   );
 }
